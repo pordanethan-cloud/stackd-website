@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STACKD — Final Year Project Engineering, Lagos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+<style>
+  :root {
+    --bg: #070707;
+    --bg2: #0e0e0e;
+    --bg3: #131313;
+    --accent: #C8FF00;
+    --white: #efefef;
+    --muted: #484848;
+    --border: #1a1a1a;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-body: 'IBM Plex Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--white); font-family: var(--font-body); overflow-x: hidden; cursor: none; }
+
+  /* CURSOR */
+  .cursor { position: fixed; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: transform 0.1s; }
+  .cursor-ring { position: fixed; width: 32px; height: 32px; border: 1px solid rgba(200,255,0,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transition: transform 0.18s ease; }
+
+  /* NOISE */
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.1rem 4vw;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,7,7,0.95);
+    backdrop-filter: blur(16px);
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 0.04em; color: var(--white); text-decoration: none; }
+  .nav-logo em { color: var(--accent); font-style: normal; }
+  .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+  .nav-links a { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); text-decoration: none; letter-spacing: 0.14em; text-transform: uppercase; transition: color 0.18s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--accent); color: #000;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.6rem 1.3rem; text-decoration: none; transition: background 0.18s;
+    display: flex; align-items: center; gap: 0.45rem;
+  }
+  .nav-cta:hover { background: var(--white); }
+
+  /* TICKER */
+  .ticker {
+    margin-top: 62px;
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 0; overflow: hidden; background: var(--bg2);
+  }
+  .ticker-track { display: flex; gap: 3.5rem; white-space: nowrap; animation: ticker 30s linear infinite; }
+  .ticker-item { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; display: flex; align-items: center; gap: 0.6rem; }
+  .ticker-item i { color: var(--accent); font-size: 0.75rem; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    padding: 8rem 4vw 5rem;
+    gap: 5rem;
+    position: relative;
+  }
+  .hero::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--border); opacity: 0.5; }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .hero-eyebrow::before { content: ''; width: 1.8rem; height: 1px; background: var(--accent); display: inline-block; }
+
+  .hero-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 9vw, 8.5rem);
+    line-height: 0.9; letter-spacing: 0.015em;
+    margin-bottom: 1.8rem;
+  }
+  .hero-h1 .ac { color: var(--accent); }
+  .hero-h1 .ou { -webkit-text-stroke: 1.5px rgba(239,239,239,0.6); color: transparent; }
+
+  .hero-sub {
+    font-family: var(--font-body); font-size: 1.05rem;
+    line-height: 1.7; color: #777; font-weight: 300;
+    max-width: 430px; margin-bottom: 2.4rem;
+  }
+  .hero-sub b { color: var(--white); font-weight: 400; }
+
+  .hero-btns { display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center; }
+
+  .btn-fill {
+    background: var(--accent); color: #000;
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.95rem 1.9rem; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: background 0.18s;
+  }
+  .btn-fill:hover { background: var(--white); }
+
+  .btn-line {
+    border: 1px solid var(--border); color: var(--muted);
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.95rem 1.6rem; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: all 0.18s;
+  }
+  .btn-line:hover { border-color: var(--white); color: var(--white); }
+
+  /* SLOTS */
+  .slots-card {
+    border: 1px solid var(--border); background: var(--bg2);
+    padding: 1.8rem; margin-bottom: 1rem; position: relative; overflow: hidden;
+  }
+  .slots-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent) 0%, transparent 100%); }
+  .slots-meta { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.5rem; }
+  .live-dot { width: 6px; height: 6px; background: #ff4444; border-radius: 50%; animation: blink 1.4s ease-in-out infinite; flex-shrink: 0; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .slots-num { font-family: var(--font-display); font-size: 4.5rem; color: var(--accent); line-height: 1; margin-bottom: 0.2rem; }
+  .slots-note { font-family: var(--font-body); font-size: 0.76rem; color: #555; font-weight: 300; }
+  .slots-bar { margin-top: 1.1rem; height: 3px; background: var(--border); }
+  .slots-fill { height: 100%; width: 60%; background: var(--accent); }
+
+  .stack-row {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1px; background: var(--border); border: 1px solid var(--border);
+  }
+  .stack-cell {
+    background: var(--bg2); padding: 0.9rem 0.6rem;
+    text-align: center; font-family: var(--font-mono);
+    font-size: 0.6rem; color: var(--muted); letter-spacing: 0.06em;
+    transition: all 0.18s;
+  }
+  .stack-cell:hover { background: var(--bg3); color: var(--accent); }
+  .stack-cell i { display: block; font-size: 1.1rem; margin-bottom: 0.3rem; color: var(--muted); transition: color 0.18s; }
+  .stack-cell:hover i { color: var(--accent); }
+
+  /* SHARED */
+  section { padding: 6rem 4vw; position: relative; z-index: 2; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.8rem; }
+  .eyebrow::before { content: ''; width: 1.8rem; height: 1px; background: var(--accent); display: inline-block; }
+  .section-h { font-family: var(--font-display); font-size: clamp(2.6rem, 5.5vw, 4.8rem); line-height: 0.93; margin-bottom: 0.8rem; }
+
+  /* HOW */
+  .how { background: var(--bg); border-top: 1px solid var(--border); }
+  .how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); margin-top: 3.5rem; }
+  .how-card { background: var(--bg); padding: 2.8rem 2.4rem; position: relative; transition: background 0.25s; }
+  .how-card:hover { background: var(--bg2); }
+  .how-n { font-family: var(--font-display); font-size: 4.5rem; color: var(--border); line-height: 1; margin-bottom: 0.8rem; transition: all 0.25s; }
+  .how-card:hover .how-n { color: var(--accent); opacity: 0.2; }
+  .how-icon { font-size: 1.6rem; color: var(--accent); margin-bottom: 1rem; display: block; opacity: 0.8; }
+  .how-card h3 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.03em; margin-bottom: 0.8rem; }
+  .how-card p { font-family: var(--font-body); font-size: 0.86rem; line-height: 1.75; color: #5a5a5a; font-weight: 300; }
+  .how-card p b { color: #aaa; font-weight: 400; }
+  .how-pip { position: absolute; bottom: 1.6rem; right: 1.6rem; width: 6px; height: 6px; background: var(--accent); opacity: 0; transition: opacity 0.25s; }
+  .how-card:hover .how-pip { opacity: 1; }
+
+  /* PRICING */
+  .pricing { background: var(--bg2); border-top: 1px solid var(--border); }
+  .pricing-head { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; margin-bottom: 3.5rem; }
+  .pricing-head p { font-family: var(--font-body); font-size: 0.9rem; line-height: 1.8; color: #5a5a5a; font-weight: 300; }
+  .pricing-head p b { color: var(--white); font-weight: 400; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); }
+
+  .plan { background: var(--bg2); padding: 2.4rem 1.9rem; display: flex; flex-direction: column; position: relative; transition: background 0.25s; }
+  .plan:hover { background: var(--bg3); }
+  .plan.hot { background: #0b1000; }
+  .plan.hot::before {
+    content: 'MOST CHOSEN';
+    position: absolute; top: -1px; left: 0; right: 0;
+    background: var(--accent); color: #000;
+    font-family: var(--font-mono); font-size: 0.56rem; font-weight: 600;
+    letter-spacing: 0.22em; text-align: center; padding: 0.34rem;
+  }
+  .plan-badge {
+    width: 2.2rem; height: 2.2rem; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.2rem; margin-top: 0.3rem;
+  }
+  .plan-badge i { font-size: 1rem; color: var(--muted); }
+  .plan.hot .plan-badge i { color: var(--accent); }
+  .plan-tier { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+  .plan-price { font-family: var(--font-display); font-size: 3.4rem; line-height: 1; margin-bottom: 0.15rem; }
+  .plan.hot .plan-price { color: var(--accent); }
+  .plan-timing { font-family: var(--font-body); font-size: 0.72rem; color: var(--muted); margin-bottom: 1.8rem; font-weight: 300; display: flex; align-items: center; gap: 0.4rem; }
+  .plan-timing i { font-size: 0.8rem; }
+  .plan-div { height: 1px; background: var(--border); margin-bottom: 1.4rem; }
+  .plan-list { list-style: none; flex: 1; margin-bottom: 1.8rem; }
+  .plan-list li {
+    font-family: var(--font-body); font-size: 0.8rem; line-height: 1.45;
+    color: #686868; padding: 0.48rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0.65rem; align-items: flex-start; font-weight: 300;
+  }
+  .plan-list li i.check { color: var(--accent); font-size: 0.9rem; flex-shrink: 0; margin-top: 0.05rem; }
+  .plan-list li i.dash { color: #2a2a2a; font-size: 0.9rem; flex-shrink: 0; margin-top: 0.05rem; }
+  .plan-list li.off { opacity: 0.28; }
+
+  .plan-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.88rem; text-decoration: none;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border: 1px solid var(--border); color: var(--muted);
+    transition: all 0.18s;
+  }
+  .plan-btn:hover { border-color: var(--white); color: var(--white); }
+  .plan.hot .plan-btn { background: var(--accent); border-color: var(--accent); color: #000; }
+  .plan.hot .plan-btn:hover { background: var(--white); border-color: var(--white); }
+
+  /* ABOUT */
+  .about { background: var(--bg); border-top: 1px solid var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .about-h { font-family: var(--font-display); font-size: clamp(2.4rem, 4.8vw, 4.2rem); line-height: 0.93; margin-bottom: 1.4rem; }
+  .about-h span { color: var(--accent); }
+  .about-p { font-family: var(--font-body); font-size: 0.9rem; line-height: 1.8; color: #5a5a5a; font-weight: 300; margin-bottom: 1rem; }
+  .about-p b { color: #aaa; font-weight: 400; }
+
+  .founders { display: flex; flex-direction: column; gap: 1px; background: var(--border); margin-top: 1.5rem; }
+  .founder-card { background: var(--bg); padding: 1.5rem 1.8rem; transition: background 0.2s; }
+  .founder-card:hover { background: var(--bg2); }
+  .founder-name { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--white); margin-bottom: 0.25rem; letter-spacing: 0.04em; }
+  .founder-role { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .linkedin-link {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: #0a66c2; color: #fff;
+    font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.72rem 1.3rem; text-decoration: none; margin-top: 1.4rem;
+    transition: background 0.18s;
+  }
+  .linkedin-link:hover { background: #085299; }
+  .linkedin-link i { font-size: 0.9rem; }
+
+  .stats-col { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+  .stat-block { background: var(--bg); padding: 1.9rem 2rem; display: flex; gap: 1.2rem; align-items: center; transition: background 0.2s; }
+  .stat-block:hover { background: var(--bg2); }
+  .stat-icon { width: 2.4rem; height: 2.4rem; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stat-icon i { font-size: 1.1rem; color: var(--accent); }
+  .stat-n { font-family: var(--font-display); font-size: 2.4rem; color: var(--accent); line-height: 1; }
+  .stat-l { font-family: var(--font-body); font-size: 0.76rem; color: #4a4a4a; font-weight: 300; margin-top: 0.15rem; }
+
+  /* CTA BAND */
+  .cta-band {
+    background: var(--accent);
+    padding: 5rem 4vw;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 3rem;
+  }
+  .cta-band h2 { font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 4.4rem); color: #000; line-height: 0.95; }
+  .cta-band p { font-family: var(--font-body); font-size: 0.88rem; color: #2a2a00; margin-top: 0.7rem; line-height: 1.6; font-weight: 300; }
+  .btn-black {
+    background: #000; color: var(--accent);
+    font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 1.2rem 2.4rem; text-decoration: none; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    transition: background 0.18s;
+  }
+  .btn-black:hover { background: #111; }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg); border-top: 1px solid var(--border);
+    padding: 2.5rem 4vw;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1.4rem;
+  }
+  .footer-logo { font-family: var(--font-display); font-size: 1.4rem; color: var(--white); text-decoration: none; }
+  .footer-logo em { color: var(--accent); font-style: normal; }
+  .footer-nav { display: flex; gap: 1.8rem; list-style: none; }
+  .footer-nav a { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.18s; }
+  .footer-nav a:hover { color: var(--accent); }
+  .footer-copy { font-family: var(--font-mono); font-size: 0.58rem; color: #2e2e2e; letter-spacing: 0.1em; }
+
+  /* ANIMATIONS */
+  .rise { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .rise.in { opacity: 1; transform: translateY(0); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 6.5rem 1.2rem 3rem; gap: 2rem; }
+    .hero::before { display: none; }
+    .hero-h1 { font-size: 3.6rem; }
+    .how-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-head { grid-template-columns: 1fr; gap: 1.2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .cta-band { grid-template-columns: 1fr; }
+    section { padding: 4rem 1.2rem; }
+    footer { flex-direction: column; align-items: flex-start; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="c"></div>
+<div class="cursor-ring" id="cr"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">STACK<em>D</em></a>
+  <ul class="nav-links">
+    <li><a href="#how">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20want%20to%20book%20a%20slot%20for%20my%20final%20year%20project" class="nav-cta" target="_blank">
+    <i class="ti ti-brand-whatsapp"></i> Book a Slot
+  </a>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item"><i class="ti ti-code"></i>React &amp; Next.js</span>
+    <span class="ticker-item"><i class="ti ti-server"></i>Node.js</span>
+    <span class="ticker-item"><i class="ti ti-cpu"></i>Python &amp; Machine Learning</span>
+    <span class="ticker-item"><i class="ti ti-device-mobile"></i>React Native</span>
+    <span class="ticker-item"><i class="ti ti-database"></i>MySQL &amp; PostgreSQL</span>
+    <span class="ticker-item"><i class="ti ti-flame"></i>Firebase &amp; Supabase</span>
+    <span class="ticker-item"><i class="ti ti-api"></i>Flask &amp; FastAPI</span>
+    <span class="ticker-item"><i class="ti ti-brand-mongodb"></i>MongoDB</span>
+    <span class="ticker-item"><i class="ti ti-code"></i>React &amp; Next.js</span>
+    <span class="ticker-item"><i class="ti ti-server"></i>Node.js</span>
+    <span class="ticker-item"><i class="ti ti-cpu"></i>Python &amp; Machine Learning</span>
+    <span class="ticker-item"><i class="ti ti-device-mobile"></i>React Native</span>
+    <span class="ticker-item"><i class="ti ti-database"></i>MySQL &amp; PostgreSQL</span>
+    <span class="ticker-item"><i class="ti ti-flame"></i>Firebase &amp; Supabase</span>
+    <span class="ticker-item"><i class="ti ti-api"></i>Flask &amp; FastAPI</span>
+    <span class="ticker-item"><i class="ti ti-brand-mongodb"></i>MongoDB</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">Lagos &nbsp;&middot;&nbsp; Final Year Engineering</div>
+    <h1 class="hero-h1">
+      YOUR<br>
+      <span class="ac">IDEA.</span><br>
+      <span class="ou">BUILT.</span>
+    </h1>
+    <p class="hero-sub">
+      You bring the topic. <b>We ship the full system.</b><br>
+      Files, documentation, everything — ready to submit.
+    </p>
+    <div class="hero-btns">
+      <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20have%20a%20final%20year%20project%20topic%20and%20want%20to%20get%20it%20built" class="btn-fill" target="_blank">
+        <i class="ti ti-brand-whatsapp"></i> Message Us Now
+      </a>
+      <a href="#pricing" class="btn-line">
+        See Pricing <i class="ti ti-arrow-down"></i>
+      </a>
+    </div>
+  </div>
+
+  <div>
+    <div class="slots-card">
+      <div class="slots-meta"><span class="live-dot"></span> Slots available — this semester</div>
+      <div class="slots-num">3</div>
+      <div class="slots-note">of 5 total &mdash; 2 already taken</div>
+      <div class="slots-bar"><div class="slots-fill"></div></div>
+    </div>
+    <div class="stack-row">
+      <div class="stack-cell"><i class="ti ti-brand-react"></i>React</div>
+      <div class="stack-cell"><i class="ti ti-brand-nodejs"></i>Node</div>
+      <div class="stack-cell"><i class="ti ti-cpu"></i>Python</div>
+      <div class="stack-cell"><i class="ti ti-device-mobile"></i>Mobile</div>
+      <div class="stack-cell"><i class="ti ti-database"></i>MySQL</div>
+      <div class="stack-cell"><i class="ti ti-flame"></i>Firebase</div>
+      <div class="stack-cell"><i class="ti ti-brain"></i>ML / AI</div>
+      <div class="stack-cell"><i class="ti ti-cloud"></i>Cloud</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="eyebrow">Process</div>
+  <h2 class="section-h">THREE<br>STEPS.</h2>
+  <div class="how-grid">
+    <div class="how-card rise">
+      <div class="how-n">01</div>
+      <i class="ti ti-message-2 how-icon"></i>
+      <h3>BRIEF US</h3>
+      <p>Send your topic and department requirements on WhatsApp. We respond within 24 hours with a <b>clear scope and the right plan</b> — no charge for that.</p>
+      <div class="how-pip"></div>
+    </div>
+    <div class="how-card rise">
+      <div class="how-n">02</div>
+      <i class="ti ti-tool how-icon"></i>
+      <h3>WE BUILD</h3>
+      <p>Full system — frontend, backend, database, documentation. <b>Progress updates throughout.</b> You stay in the loop from day one to delivery.</p>
+      <div class="how-pip"></div>
+    </div>
+    <div class="how-card rise">
+      <div class="how-n">03</div>
+      <i class="ti ti-package-export how-icon"></i>
+      <h3>YOU RECEIVE</h3>
+      <p>Complete source code, full documentation, everything packaged and <b>ready to submit.</b> Clean handoff. No loose ends.</p>
+      <div class="how-pip"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-head">
+    <div>
+      <div class="eyebrow">Pricing</div>
+      <h2 class="section-h">PICK<br>YOUR PLAN.</h2>
+    </div>
+    <p><b>50% upfront</b> locks your slot. Balance on delivery. Three tiers — same quality, different scope and speed. No surprise charges.</p>
+  </div>
+
+  <div class="pricing-grid">
+
+    <!-- STARTER -->
+    <div class="plan rise">
+      <div class="plan-badge"><i class="ti ti-rocket"></i></div>
+      <div class="plan-tier">Starter</div>
+      <div class="plan-price">&#x20A6;50K</div>
+      <div class="plan-timing"><i class="ti ti-clock"></i> 3–4 weeks</div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><i class="ti ti-check check"></i>Full working project</li>
+        <li><i class="ti ti-check check"></i>You specify the features</li>
+        <li><i class="ti ti-check check"></i>Clean, functional UI</li>
+        <li><i class="ti ti-check check"></i>Basic documentation</li>
+        <li><i class="ti ti-check check"></i>One revision round</li>
+        <li class="off"><i class="ti ti-minus dash"></i>Presentation slides</li>
+        <li class="off"><i class="ti ti-minus dash"></i>Full team involvement</li>
+      </ul>
+      <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20want%20the%20Starter%20Plan%20(%E2%82%A650%2C000).%20My%20project%20topic%20is%3A%20" class="plan-btn" target="_blank">
+        <i class="ti ti-brand-whatsapp"></i> Start — &#x20A6;50K
+      </a>
+    </div>
+
+    <!-- PROFESSIONAL -->
+    <div class="plan hot rise">
+      <div class="plan-badge"><i class="ti ti-star"></i></div>
+      <div class="plan-tier">Professional</div>
+      <div class="plan-price">&#x20A6;120K</div>
+      <div class="plan-timing"><i class="ti ti-clock"></i> 2–3 weeks</div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><i class="ti ti-check check"></i>Full working project</li>
+        <li><i class="ti ti-check check"></i>We advise on best approach</li>
+        <li><i class="ti ti-check check"></i>Polished, production-grade UI</li>
+        <li><i class="ti ti-check check"></i>Full technical documentation</li>
+        <li><i class="ti ti-check check"></i>Two revision rounds</li>
+        <li><i class="ti ti-check check"></i>Presentation slides</li>
+        <li class="off"><i class="ti ti-minus dash"></i>Full team involvement</li>
+      </ul>
+      <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20want%20the%20Professional%20Plan%20(%E2%82%A6120%2C000).%20My%20project%20topic%20is%3A%20" class="plan-btn" target="_blank">
+        <i class="ti ti-brand-whatsapp"></i> Get Professional — &#x20A6;120K
+      </a>
+    </div>
+
+    <!-- STUDIO -->
+    <div class="plan rise">
+      <div class="plan-badge"><i class="ti ti-crown"></i></div>
+      <div class="plan-tier">Studio</div>
+      <div class="plan-price">&#x20A6;180K</div>
+      <div class="plan-timing"><i class="ti ti-clock"></i> 2 weeks</div>
+      <div class="plan-div"></div>
+      <ul class="plan-list">
+        <li><i class="ti ti-check check"></i>Full working project</li>
+        <li><i class="ti ti-check check"></i>We own all decisions — bring topic only</li>
+        <li><i class="ti ti-check check"></i>Premium UI by our design lead</li>
+        <li><i class="ti ti-check check"></i>Full technical documentation</li>
+        <li><i class="ti ti-check check"></i>Unlimited revisions</li>
+        <li><i class="ti ti-check check"></i>Presentation slides</li>
+        <li><i class="ti ti-check check"></i>Full team on your project</li>
+      </ul>
+      <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20want%20the%20Studio%20Plan%20(%E2%82%A6180%2C000)%20with%20the%20full%20team.%20My%20project%20topic%20is%3A%20" class="plan-btn" target="_blank">
+        <i class="ti ti-brand-whatsapp"></i> Get The Full Team — &#x20A6;180K
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div>
+      <div class="eyebrow">Who We Are</div>
+      <h2 class="about-h">BUILT BY<br>ENGINEERS.<br><span>PERIOD.</span></h2>
+      <p class="about-p">STACKD is two engineers based in Lagos. We build commercial products — the same standard applies to your project. No shortcuts.</p>
+      <p class="about-p">We are <b>currently in school ourselves.</b> We know exactly what gets submitted, what supervisors scrutinize, and what quality looks like in a final year context.</p>
+      <p class="about-p">You get the full system. Clean code. Proper documentation. <b>Delivered on time.</b></p>
+
+      <div class="founders">
+        <div class="founder-card">
+          <div class="founder-name">Ochuko Ederagoghene</div>
+          <div class="founder-role">Lead Engineer &middot; AI &amp; Systems</div>
+        </div>
+        <div class="founder-card">
+          <div class="founder-name">Olamide Joseph</div>
+          <div class="founder-role">Co-Founder &middot; Engineering</div>
+        </div>
+      </div>
+
+      <a href="https://ng.linkedin.com/in/ochuko-ederagoghene" class="linkedin-link" target="_blank">
+        <i class="ti ti-brand-linkedin"></i> LinkedIn — Ochuko Ederagoghene
+      </a>
+    </div>
+
+    <div class="stats-col">
+      <div class="stat-block rise">
+        <div class="stat-icon"><i class="ti ti-packages"></i></div>
+        <div>
+          <div class="stat-n">50+</div>
+          <div class="stat-l">Projects shipped across domains</div>
+        </div>
+      </div>
+      <div class="stat-block rise">
+        <div class="stat-icon"><i class="ti ti-bolt"></i></div>
+        <div>
+          <div class="stat-n">2WK</div>
+          <div class="stat-l">Fastest delivery — Studio plan</div>
+        </div>
+      </div>
+      <div class="stat-block rise">
+        <div class="stat-icon"><i class="ti ti-coin"></i></div>
+        <div>
+          <div class="stat-n">50/50</div>
+          <div class="stat-l">Half upfront. Balance on delivery only.</div>
+        </div>
+      </div>
+      <div class="stat-block rise">
+        <div class="stat-icon"><i class="ti ti-stack-2"></i></div>
+        <div>
+          <div class="stat-n">8+</div>
+          <div class="stat-l">Tech stacks covered across all projects</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div>
+    <h2>3 SLOTS LEFT.<br>MOVE NOW.</h2>
+    <p>Message us. Free scope call within 24 hours. No commitment until you are ready.</p>
+  </div>
+  <a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20want%20to%20secure%20a%20slot%20for%20my%20final%20year%20project.%20My%20topic%20is%3A%20" class="btn-black" target="_blank">
+    <i class="ti ti-brand-whatsapp"></i> WhatsApp Now
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">STACK<em>D</em></a>
+  <ul class="footer-nav">
+    <li><a href="#how">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="https://ng.linkedin.com/in/ochuko-ederagoghene" target="_blank">LinkedIn</a></li>
+    <li><a href="https://wa.me/2349037975999?text=Hi%20STACKD%2C%20I%20have%20a%20question" target="_blank">WhatsApp</a></li>
+  </ul>
+  <div class="footer-copy">&copy; 2025 STACKD &middot; Lagos, Nigeria</div>
+</footer>
+
+<script>
+  // Cursor
+  const c = document.getElementById('c');
+  const cr = document.getElementById('cr');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function loop(){
+    if(c){c.style.left=mx-4+'px';c.style.top=my-4+'px';}
+    rx+=(mx-rx)*.11;ry+=(my-ry)*.11;
+    if(cr){cr.style.left=rx-16+'px';cr.style.top=ry-16+'px';}
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{if(cr)cr.style.transform='scale(2)';});
+    el.addEventListener('mouseleave',()=>{if(cr)cr.style.transform='scale(1)';});
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+  },{threshold:0.07});
+  document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
